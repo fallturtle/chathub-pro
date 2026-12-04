@@ -499,6 +499,39 @@ export type Database = {
           },
         ]
       }
+      community_replies: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          post_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          post_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_replies_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       custom_tags: {
         Row: {
           color: string | null
@@ -1233,8 +1266,11 @@ export type Database = {
           body: string
           channel_id: string | null
           created_at: string
+          delivery_error: string | null
           dm_thread_id: string | null
+          failed_at: string | null
           id: string
+          parent_id: string | null
           send_at: string
           sent_at: string | null
         }
@@ -1244,8 +1280,11 @@ export type Database = {
           body: string
           channel_id?: string | null
           created_at?: string
+          delivery_error?: string | null
           dm_thread_id?: string | null
+          failed_at?: string | null
           id?: string
+          parent_id?: string | null
           send_at: string
           sent_at?: string | null
         }
@@ -1254,8 +1293,11 @@ export type Database = {
           body?: string
           channel_id?: string | null
           created_at?: string
+          delivery_error?: string | null
           dm_thread_id?: string | null
+          failed_at?: string | null
           id?: string
+          parent_id?: string | null
           send_at?: string
           sent_at?: string | null
         }
@@ -1272,6 +1314,13 @@ export type Database = {
             columns: ["dm_thread_id"]
             isOneToOne: false
             referencedRelation: "dm_threads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_messages_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
             referencedColumns: ["id"]
           },
         ]
@@ -1725,6 +1774,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_post_to_channel: {
+        Args: { _channel: string; _user: string }
+        Returns: boolean
+      }
+      deliver_scheduled_messages: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
