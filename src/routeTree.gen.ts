@@ -9,50 +9,35 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as ForumRouteImport } from './routes/forum'
-import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as ForumRouteImport } from './routes/forum'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AppIndexRouteImport } from './routes/app.index'
-import { Route as AppSettingsRouteImport } from './routes/app.settings'
-import { Route as AppSavedRouteImport } from './routes/app.saved'
-import { Route as AppPluginsRouteImport } from './routes/app.plugins'
 import { Route as AppAdminRouteImport } from './routes/app.admin'
-import { Route as AppSSpaceIdRouteImport } from './routes/app.s.$spaceId'
+import { Route as AppPluginsRouteImport } from './routes/app.plugins'
+import { Route as AppSavedRouteImport } from './routes/app.saved'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppDmThreadIdRouteImport } from './routes/app.dm.$threadId'
-import { Route as AppSSpaceIdIndexRouteImport } from './routes/app.s.$spaceId.index'
-import { Route as AppSSpaceIdTagsRouteImport } from './routes/app.s.$spaceId.tags'
-import { Route as AppSSpaceIdSettingsRouteImport } from './routes/app.s.$spaceId.settings'
-import { Route as AppSSpaceIdSearchRouteImport } from './routes/app.s.$spaceId.search'
-import { Route as AppSSpaceIdReportsRouteImport } from './routes/app.s.$spaceId.reports'
-import { Route as AppSSpaceIdMembersRouteImport } from './routes/app.s.$spaceId.members'
-import { Route as AppSSpaceIdForumRouteImport } from './routes/app.s.$spaceId.forum'
-import { Route as AppSSpaceIdEventsRouteImport } from './routes/app.s.$spaceId.events'
-import { Route as AppSSpaceIdBotsRouteImport } from './routes/app.s.$spaceId.bots'
-import { Route as AppSSpaceIdBotRouteImport } from './routes/app.s.$spaceId.bot'
+import { Route as AppSSpaceIdRouteImport } from './routes/app.s.$spaceId'
 import { Route as ApiPublicBotTokenRouteImport } from './routes/api/public/bot/$token'
+import { Route as AppSSpaceIdIndexRouteImport } from './routes/app.s.$spaceId.index'
+import { Route as AppSSpaceIdBotRouteImport } from './routes/app.s.$spaceId.bot'
+import { Route as AppSSpaceIdBotsRouteImport } from './routes/app.s.$spaceId.bots'
+import { Route as AppSSpaceIdEventsRouteImport } from './routes/app.s.$spaceId.events'
+import { Route as AppSSpaceIdForumRouteImport } from './routes/app.s.$spaceId.forum'
+import { Route as AppSSpaceIdMembersRouteImport } from './routes/app.s.$spaceId.members'
+import { Route as AppSSpaceIdReportsRouteImport } from './routes/app.s.$spaceId.reports'
+import { Route as AppSSpaceIdSearchRouteImport } from './routes/app.s.$spaceId.search'
+import { Route as AppSSpaceIdSettingsRouteImport } from './routes/app.s.$spaceId.settings'
+import { Route as AppSSpaceIdTagsRouteImport } from './routes/app.s.$spaceId.tags'
 import { Route as AppSSpaceIdCChannelIdRouteImport } from './routes/app.s.$spaceId.c.$channelId'
 
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForumRoute = ForumRouteImport.update({
-  id: '/forum',
-  path: '/forum',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -60,9 +45,24 @@ const AppRoute = AppRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ForumRoute = ForumRouteImport.update({
+  id: '/forum',
+  path: '/forum',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -70,14 +70,9 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSavedRoute = AppSavedRouteImport.update({
-  id: '/saved',
-  path: '/saved',
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPluginsRoute = AppPluginsRouteImport.update({
@@ -85,14 +80,14 @@ const AppPluginsRoute = AppPluginsRouteImport.update({
   path: '/plugins',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAdminRoute = AppAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AppSavedRoute = AppSavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSSpaceIdRoute = AppSSpaceIdRouteImport.update({
-  id: '/s/$spaceId',
-  path: '/s/$spaceId',
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDmThreadIdRoute = AppDmThreadIdRouteImport.update({
@@ -100,49 +95,19 @@ const AppDmThreadIdRoute = AppDmThreadIdRouteImport.update({
   path: '/dm/$threadId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSSpaceIdRoute = AppSSpaceIdRouteImport.update({
+  id: '/s/$spaceId',
+  path: '/s/$spaceId',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiPublicBotTokenRoute = ApiPublicBotTokenRouteImport.update({
+  id: '/api/public/bot/$token',
+  path: '/api/public/bot/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppSSpaceIdIndexRoute = AppSSpaceIdIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppSSpaceIdRoute,
-} as any)
-const AppSSpaceIdTagsRoute = AppSSpaceIdTagsRouteImport.update({
-  id: '/tags',
-  path: '/tags',
-  getParentRoute: () => AppSSpaceIdRoute,
-} as any)
-const AppSSpaceIdSettingsRoute = AppSSpaceIdSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppSSpaceIdRoute,
-} as any)
-const AppSSpaceIdSearchRoute = AppSSpaceIdSearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => AppSSpaceIdRoute,
-} as any)
-const AppSSpaceIdReportsRoute = AppSSpaceIdReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => AppSSpaceIdRoute,
-} as any)
-const AppSSpaceIdMembersRoute = AppSSpaceIdMembersRouteImport.update({
-  id: '/members',
-  path: '/members',
-  getParentRoute: () => AppSSpaceIdRoute,
-} as any)
-const AppSSpaceIdForumRoute = AppSSpaceIdForumRouteImport.update({
-  id: '/forum',
-  path: '/forum',
-  getParentRoute: () => AppSSpaceIdRoute,
-} as any)
-const AppSSpaceIdEventsRoute = AppSSpaceIdEventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => AppSSpaceIdRoute,
-} as any)
-const AppSSpaceIdBotsRoute = AppSSpaceIdBotsRouteImport.update({
-  id: '/bots',
-  path: '/bots',
   getParentRoute: () => AppSSpaceIdRoute,
 } as any)
 const AppSSpaceIdBotRoute = AppSSpaceIdBotRouteImport.update({
@@ -150,10 +115,45 @@ const AppSSpaceIdBotRoute = AppSSpaceIdBotRouteImport.update({
   path: '/bot',
   getParentRoute: () => AppSSpaceIdRoute,
 } as any)
-const ApiPublicBotTokenRoute = ApiPublicBotTokenRouteImport.update({
-  id: '/api/public/bot/$token',
-  path: '/api/public/bot/$token',
-  getParentRoute: () => rootRouteImport,
+const AppSSpaceIdBotsRoute = AppSSpaceIdBotsRouteImport.update({
+  id: '/bots',
+  path: '/bots',
+  getParentRoute: () => AppSSpaceIdRoute,
+} as any)
+const AppSSpaceIdEventsRoute = AppSSpaceIdEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => AppSSpaceIdRoute,
+} as any)
+const AppSSpaceIdForumRoute = AppSSpaceIdForumRouteImport.update({
+  id: '/forum',
+  path: '/forum',
+  getParentRoute: () => AppSSpaceIdRoute,
+} as any)
+const AppSSpaceIdMembersRoute = AppSSpaceIdMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => AppSSpaceIdRoute,
+} as any)
+const AppSSpaceIdReportsRoute = AppSSpaceIdReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AppSSpaceIdRoute,
+} as any)
+const AppSSpaceIdSearchRoute = AppSSpaceIdSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AppSSpaceIdRoute,
+} as any)
+const AppSSpaceIdSettingsRoute = AppSSpaceIdSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppSSpaceIdRoute,
+} as any)
+const AppSSpaceIdTagsRoute = AppSSpaceIdTagsRouteImport.update({
+  id: '/tags',
+  path: '/tags',
+  getParentRoute: () => AppSSpaceIdRoute,
 } as any)
 const AppSSpaceIdCChannelIdRoute = AppSSpaceIdCChannelIdRouteImport.update({
   id: '/c/$channelId',
@@ -335,32 +335,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/forum': {
-      id: '/forum'
-      path: '/forum'
-      fullPath: '/forum'
-      preLoaderRoute: typeof ForumRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -370,11 +349,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/forum': {
+      id: '/forum'
+      path: '/forum'
+      fullPath: '/forum'
+      preLoaderRoute: typeof ForumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -384,18 +384,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/settings': {
-      id: '/app/settings'
-      path: '/settings'
-      fullPath: '/app/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/saved': {
-      id: '/app/saved'
-      path: '/saved'
-      fullPath: '/app/saved'
-      preLoaderRoute: typeof AppSavedRouteImport
+    '/app/admin': {
+      id: '/app/admin'
+      path: '/admin'
+      fullPath: '/app/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/plugins': {
@@ -405,18 +398,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPluginsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/admin': {
-      id: '/app/admin'
-      path: '/admin'
-      fullPath: '/app/admin'
-      preLoaderRoute: typeof AppAdminRouteImport
+    '/app/saved': {
+      id: '/app/saved'
+      path: '/saved'
+      fullPath: '/app/saved'
+      preLoaderRoute: typeof AppSavedRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/s/$spaceId': {
-      id: '/app/s/$spaceId'
-      path: '/s/$spaceId'
-      fullPath: '/app/s/$spaceId'
-      preLoaderRoute: typeof AppSSpaceIdRouteImport
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/dm/$threadId': {
@@ -426,67 +419,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDmThreadIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/s/$spaceId': {
+      id: '/app/s/$spaceId'
+      path: '/s/$spaceId'
+      fullPath: '/app/s/$spaceId'
+      preLoaderRoute: typeof AppSSpaceIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/public/bot/$token': {
+      id: '/api/public/bot/$token'
+      path: '/api/public/bot/$token'
+      fullPath: '/api/public/bot/$token'
+      preLoaderRoute: typeof ApiPublicBotTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/s/$spaceId/': {
       id: '/app/s/$spaceId/'
       path: '/'
       fullPath: '/app/s/$spaceId/'
       preLoaderRoute: typeof AppSSpaceIdIndexRouteImport
-      parentRoute: typeof AppSSpaceIdRoute
-    }
-    '/app/s/$spaceId/tags': {
-      id: '/app/s/$spaceId/tags'
-      path: '/tags'
-      fullPath: '/app/s/$spaceId/tags'
-      preLoaderRoute: typeof AppSSpaceIdTagsRouteImport
-      parentRoute: typeof AppSSpaceIdRoute
-    }
-    '/app/s/$spaceId/settings': {
-      id: '/app/s/$spaceId/settings'
-      path: '/settings'
-      fullPath: '/app/s/$spaceId/settings'
-      preLoaderRoute: typeof AppSSpaceIdSettingsRouteImport
-      parentRoute: typeof AppSSpaceIdRoute
-    }
-    '/app/s/$spaceId/search': {
-      id: '/app/s/$spaceId/search'
-      path: '/search'
-      fullPath: '/app/s/$spaceId/search'
-      preLoaderRoute: typeof AppSSpaceIdSearchRouteImport
-      parentRoute: typeof AppSSpaceIdRoute
-    }
-    '/app/s/$spaceId/reports': {
-      id: '/app/s/$spaceId/reports'
-      path: '/reports'
-      fullPath: '/app/s/$spaceId/reports'
-      preLoaderRoute: typeof AppSSpaceIdReportsRouteImport
-      parentRoute: typeof AppSSpaceIdRoute
-    }
-    '/app/s/$spaceId/members': {
-      id: '/app/s/$spaceId/members'
-      path: '/members'
-      fullPath: '/app/s/$spaceId/members'
-      preLoaderRoute: typeof AppSSpaceIdMembersRouteImport
-      parentRoute: typeof AppSSpaceIdRoute
-    }
-    '/app/s/$spaceId/forum': {
-      id: '/app/s/$spaceId/forum'
-      path: '/forum'
-      fullPath: '/app/s/$spaceId/forum'
-      preLoaderRoute: typeof AppSSpaceIdForumRouteImport
-      parentRoute: typeof AppSSpaceIdRoute
-    }
-    '/app/s/$spaceId/events': {
-      id: '/app/s/$spaceId/events'
-      path: '/events'
-      fullPath: '/app/s/$spaceId/events'
-      preLoaderRoute: typeof AppSSpaceIdEventsRouteImport
-      parentRoute: typeof AppSSpaceIdRoute
-    }
-    '/app/s/$spaceId/bots': {
-      id: '/app/s/$spaceId/bots'
-      path: '/bots'
-      fullPath: '/app/s/$spaceId/bots'
-      preLoaderRoute: typeof AppSSpaceIdBotsRouteImport
       parentRoute: typeof AppSSpaceIdRoute
     }
     '/app/s/$spaceId/bot': {
@@ -496,12 +447,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSSpaceIdBotRouteImport
       parentRoute: typeof AppSSpaceIdRoute
     }
-    '/api/public/bot/$token': {
-      id: '/api/public/bot/$token'
-      path: '/api/public/bot/$token'
-      fullPath: '/api/public/bot/$token'
-      preLoaderRoute: typeof ApiPublicBotTokenRouteImport
-      parentRoute: typeof rootRouteImport
+    '/app/s/$spaceId/bots': {
+      id: '/app/s/$spaceId/bots'
+      path: '/bots'
+      fullPath: '/app/s/$spaceId/bots'
+      preLoaderRoute: typeof AppSSpaceIdBotsRouteImport
+      parentRoute: typeof AppSSpaceIdRoute
+    }
+    '/app/s/$spaceId/events': {
+      id: '/app/s/$spaceId/events'
+      path: '/events'
+      fullPath: '/app/s/$spaceId/events'
+      preLoaderRoute: typeof AppSSpaceIdEventsRouteImport
+      parentRoute: typeof AppSSpaceIdRoute
+    }
+    '/app/s/$spaceId/forum': {
+      id: '/app/s/$spaceId/forum'
+      path: '/forum'
+      fullPath: '/app/s/$spaceId/forum'
+      preLoaderRoute: typeof AppSSpaceIdForumRouteImport
+      parentRoute: typeof AppSSpaceIdRoute
+    }
+    '/app/s/$spaceId/members': {
+      id: '/app/s/$spaceId/members'
+      path: '/members'
+      fullPath: '/app/s/$spaceId/members'
+      preLoaderRoute: typeof AppSSpaceIdMembersRouteImport
+      parentRoute: typeof AppSSpaceIdRoute
+    }
+    '/app/s/$spaceId/reports': {
+      id: '/app/s/$spaceId/reports'
+      path: '/reports'
+      fullPath: '/app/s/$spaceId/reports'
+      preLoaderRoute: typeof AppSSpaceIdReportsRouteImport
+      parentRoute: typeof AppSSpaceIdRoute
+    }
+    '/app/s/$spaceId/search': {
+      id: '/app/s/$spaceId/search'
+      path: '/search'
+      fullPath: '/app/s/$spaceId/search'
+      preLoaderRoute: typeof AppSSpaceIdSearchRouteImport
+      parentRoute: typeof AppSSpaceIdRoute
+    }
+    '/app/s/$spaceId/settings': {
+      id: '/app/s/$spaceId/settings'
+      path: '/settings'
+      fullPath: '/app/s/$spaceId/settings'
+      preLoaderRoute: typeof AppSSpaceIdSettingsRouteImport
+      parentRoute: typeof AppSSpaceIdRoute
+    }
+    '/app/s/$spaceId/tags': {
+      id: '/app/s/$spaceId/tags'
+      path: '/tags'
+      fullPath: '/app/s/$spaceId/tags'
+      preLoaderRoute: typeof AppSSpaceIdTagsRouteImport
+      parentRoute: typeof AppSSpaceIdRoute
     }
     '/app/s/$spaceId/c/$channelId': {
       id: '/app/s/$spaceId/c/$channelId'
@@ -579,3 +579,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

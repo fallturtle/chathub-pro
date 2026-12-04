@@ -1,3 +1,5 @@
+import { useServerFn } from "@tanstack/react-start";
+import { searchGifs } from "@/lib/giphy.functions";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -412,20 +414,12 @@ function GifDialog({ open, onOpenChange, onSubmit }: { open: boolean; onOpenChan
   const [q, setQ] = useState("");
   const [results, setResults] = useState<{ id: string; url: string; preview: string }[]>([]);
   const [loading, setLoading] = useState(false);
-  const GIPHY_KEY = "dc6zaTOxFJmzC"; // public beta key
+  const gifFn = useServerFn(searchGifs);
   const load = async (query: string) => {
     setLoading(true);
     try {
-      const endpoint = query.trim()
-        ? `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_KEY}&limit=24&rating=pg-13&q=${encodeURIComponent(query.trim())}`
-        : `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_KEY}&limit=24&rating=pg-13`;
-      const res = await fetch(endpoint);
-      const j = await res.json();
-      setResults((j.data ?? []).map((g: any) => ({
-        id: g.id,
-        url: g.images?.original?.url ?? g.images?.downsized?.url,
-        preview: g.images?.fixed_width_downsampled?.url ?? g.images?.fixed_width?.url,
-      })));
+      const r = await gifFn({ data: { q: query } });
+      setResults(r.items);
     } catch { setResults([]); }
     finally { setLoading(false); }
   };
