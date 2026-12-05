@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ConfirmAction } from "@/components/confirm-action";
 import { toast } from "sonner";
+import { ChannelAppearance, channelColorClass, type ChannelAppearanceValue } from "@/components/channel-appearance";
 
 export const Route = createFileRoute("/app/s/$spaceId")({
   component: SpaceLayout,
@@ -30,6 +31,7 @@ const ICONS: Record<string, any> = {
   rules: BookOpen,
   links: LinkIcon,
   locked: Lock,
+  community: MessageCircle,
 };
 
 function SpaceLayout() {
@@ -63,6 +65,7 @@ function SpaceLayout() {
   }, [spaceId, user]);
 
   const canManage = role === "owner" || role === "manager";
+  const categories = Array.from(new Set(channels.map(c => c.category || "")));
   const isChannel = (cid: string) => path.includes(`/c/${cid}`);
 
   // Auto-redirect to first general channel if at space root
@@ -102,7 +105,8 @@ function SpaceLayout() {
               description="You'll lose access to all channels here. You can rejoin later if it's public or you have a join code."
               confirmLabel="Leave"
               onConfirm={async () => {
-                await supabase.from("space_members").delete().match({ space_id: spaceId, user_id: user!.id });
+                if (!user) return;
+                await supabase.from("space_members").delete().match({ space_id: spaceId, user_id: user.id });
                 nav({ to: "/app" });
               }}
             >
@@ -111,7 +115,7 @@ function SpaceLayout() {
           </DropdownMenuContent>
         </DropdownMenu>
         <div className="flex-1 overflow-y-auto p-2 space-y-0.5">
-          {channels.map((c) => {
+          {categories.map(category => <section key={category}><h2 className="px-2 pt-3 pb-1 text-xs font-semibold text-muted-foreground uppercase">{category || "Channels"}</h2>{channels.filter(c => (c.category || "") === category).map((c) => {
             const Icon = ICONS[c.type] ?? Hash;
             const active = isChannel(c.id);
             return (
@@ -121,11 +125,11 @@ function SpaceLayout() {
                 params={{ spaceId, channelId: c.id }}
                 className={`flex items-center gap-2 px-2 py-1.5 rounded text-sm ${active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-foreground"}`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <span className={`${channelColorClass(c.color)} channel-symbol shrink-0`}>{c.emoji || <Icon className="h-4 w-4" />}</span>
                 <span className="truncate">{c.name}</span>
               </Link>
             );
-          })}
+          })}</section>)}
           {canManage && (
             <button onClick={() => setCreateOpen(true)} className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-sm text-muted-foreground hover:bg-sidebar-accent/50 hover:text-foreground">
               <Plus className="h-4 w-4" /> Add channel
@@ -143,8 +147,9 @@ function SpaceLayout() {
 
 function CreateChannelDialog({ open, onOpenChange, spaceId, onCreated }: { open: boolean; onOpenChange: (v: boolean) => void; spaceId: string; onCreated: () => void }) {
   const [name, setName] = useState("");
-  const [type, setType] = useState<"general" | "announcement" | "rules" | "links" | "locked">("general");
+  const [type, setType] = useState<"general" | "announcement" | "rules" | "links" | "locked" | "community">("general");
   const [pwd, setPwd] = useState("");
+  const [appearance, setAppearance] = useState<ChannelAppearanceValue>({ emoji: "", color: "default", category: "", slowmode_seconds: 0 });
   const [busy, setBusy] = useState(false);
   const setPasswordFn = useServerFn(setChannelPassword);
 
@@ -152,7 +157,7 @@ function CreateChannelDialog({ open, onOpenChange, spaceId, onCreated }: { open:
     if (type === "locked" && !pwd.trim()) return toast.error("Locked channels require a password");
     setBusy(true);
     const slug = name.toLowerCase().replace(/[^a-z0-9-]+/g, "-").slice(0, 32);
-    const { data: created, error } = await supabase.from("channels").insert({ space_id: spaceId, name: slug || "channel", type }).select("id").single();
+    const { data: created, error } = await supabase.from("channels").insert({ space_id: spaceId, name: slug || "channel", type, ...appearance, emoji: appearance.emoji || null, category: appearance.category.trim() || null }).select("id").single();
     setBusy(false);
     if (error) return toast.error(error.message);
     if (type === "locked" && created?.id) {
@@ -183,6 +188,7 @@ function CreateChannelDialog({ open, onOpenChange, spaceId, onCreated }: { open:
                 <SelectItem value="announcement">Announcement — managers only post</SelectItem>
                 <SelectItem value="rules">Rules — pinned content</SelectItem>
                 <SelectItem value="links">Links — important links</SelectItem>
+                <SelectItem value="community">Community — posts and discussions</SelectItem>
                 <SelectItem value="locked">Locked — password protected</SelectItem>
               </SelectContent>
             </Select>
@@ -193,6 +199,7 @@ function CreateChannelDialog({ open, onOpenChange, spaceId, onCreated }: { open:
               <Input type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} placeholder="Required for locked channels" />
             </div>
           )}
+          <ChannelAppearance value={appearance} onChange={setAppearance} />
           <Button className="w-full" onClick={submit} disabled={busy || !name.trim()}>Create</Button>
         </div>
       </DialogContent>

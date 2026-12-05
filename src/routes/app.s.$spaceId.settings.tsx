@@ -9,7 +9,9 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/use-auth";
-import { SUGGESTED_BLOCKED_WORDS } from "@/lib/blocked-words";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ConfirmAction } from "@/components/confirm-action";
+import { suggestedWordsFor, type ProfanityStrictness, SUGGESTED_BLOCKED_WORDS } from "@/lib/blocked-words";
 import { Search } from "lucide-react";
 
 export const Route = createFileRoute("/app/s/$spaceId/settings")({
@@ -29,6 +31,8 @@ function SpaceSettings() {
   const [newWord, setNewWord] = useState("");
   const [filterQ, setFilterQ] = useState("");
   const [showSuggested, setShowSuggested] = useState(false);
+  const [strictness, setStrictness] = useState<ProfanityStrictness>("minimal");
+  const suggestions = suggestedWordsFor(strictness);
   const [rate, setRate] = useState<any>(null);
 
   const reload = async () => {
@@ -55,7 +59,8 @@ function SpaceSettings() {
   const addBlocked = async (words: string[]) => {
     const rows = words.map((w) => ({ space_id: spaceId, word: w.toLowerCase().trim() })).filter(r => r.word);
     if (!rows.length) return;
-    await supabase.from("filters_blocked").insert(rows);
+    const { error } = await supabase.from("filters_blocked").insert(rows.filter(r => !blocked.some(b => b.word === r.word)));
+    if (error) return toast.error(error.message);
     setNewWord("");
     reload();
   };
@@ -70,7 +75,6 @@ function SpaceSettings() {
   };
 
   const deleteSpace = async () => {
-    if (!confirm("Permanently delete this space?")) return;
     const { error } = await supabase.from("spaces").delete().eq("id", spaceId);
     if (error) toast.error(error.message);
     else nav({ to: "/app" });
@@ -102,17 +106,18 @@ function SpaceSettings() {
           </div>
           <div className="flex gap-2">
             <Button onClick={saveSpace}>Save</Button>
-            {space.owner_id === user?.id && <Button variant="destructive" onClick={deleteSpace}>Delete space</Button>}
+            {space.owner_id === user?.id && <ConfirmAction title="Delete this space?" description="Channels and conversations in this space will be removed." onConfirm={deleteSpace}><Button variant="destructive">Delete space</Button></ConfirmAction>}
           </div>
         </TabsContent>
         <TabsContent value="moderation" className="space-y-6">
           <section>
             <h2 className="font-semibold mb-2">Blocked words</h2>
             <p className="text-sm text-muted-foreground mb-2">Matches will be replaced with #### in messages.</p>
-            <div className="flex gap-2 mb-2">
+            <div className="flex flex-wrap gap-2 mb-3"><Select value={strictness} onValueChange={v => setStrictness(v as ProfanityStrictness)}><SelectTrigger className="w-52" aria-label="Profanity strictness"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="minimal">Minimal — worst slurs</SelectItem><SelectItem value="standard">Standard — strong profanity</SelectItem><SelectItem value="strict">Strict — full suggested list</SelectItem></SelectContent></Select><Button variant="outline" onClick={() => addBlocked(suggestions)}>Add {strictness} suggestions</Button></div>
+            <div className="flex flex-wrap gap-2 mb-2">
               <Input value={newWord} onChange={(e) => setNewWord(e.target.value)} placeholder="word" onKeyDown={(e) => e.key === "Enter" && addBlocked([newWord])} />
               <Button onClick={() => addBlocked([newWord])}>Add</Button>
-              <Button variant="outline" onClick={() => setShowSuggested((v) => !v)}>{showSuggested ? "Hide" : "Browse"} suggested ({SUGGESTED_BLOCKED_WORDS.length})</Button>
+              <Button variant="outline" onClick={() => setShowSuggested((v) => !v)}>{showSuggested ? "Hide" : "Browse"} suggested ({suggestions.length})</Button>
             </div>
             <div className="relative mb-2">
               <Search className="h-3.5 w-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -130,11 +135,11 @@ function SpaceSettings() {
               <div className="mt-4 border rounded-lg p-3 bg-muted/30">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-semibold text-sm">Suggested words</h3>
-                  <Button size="sm" variant="outline" onClick={() => addBlocked(SUGGESTED_BLOCKED_WORDS.filter((w) => !blocked.some((b) => b.word === w)))}>Add all missing</Button>
+                  <Button size="sm" variant="outline" onClick={() => addBlocked(suggestions.filter((w) => !blocked.some((b) => b.word === w)))}>Add all missing</Button>
                 </div>
                 <p className="text-xs text-muted-foreground mb-2">Click to add. Already-blocked words are highlighted.</p>
                 <div className="max-h-72 overflow-y-auto flex flex-wrap gap-1.5">
-                  {SUGGESTED_BLOCKED_WORDS
+                  {suggestions
                     .filter((w) => !filterQ || w.includes(filterQ.toLowerCase()))
                     .map((w) => {
                       const have = blocked.some((b) => b.word === w);

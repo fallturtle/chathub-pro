@@ -179,3 +179,14 @@ html, body, #root { height: 100%; }
     color: var(--color-foreground);
   }
 }
+
+:root { --channel-rose: oklch(0.55 0.2 15); --channel-green: oklch(0.5 0.15 150); --channel-gold: oklch(0.5 0.12 80); --channel-cyan: oklch(0.5 0.12 210); --channel-violet: oklch(0.55 0.2 300); }
+.dark { --channel-rose: oklch(0.78 0.14 15); --channel-green: oklch(0.78 0.14 150); --channel-gold: oklch(0.82 0.14 80); --channel-cyan: oklch(0.8 0.12 210); --channel-violet: oklch(0.8 0.14 300); }
+.channel-tone-default { --channel-tone: var(--muted-foreground); }
+.channel-tone-rose { --channel-tone: var(--channel-rose); }
+.channel-tone-green { --channel-tone: var(--channel-green); }
+.channel-tone-gold { --channel-tone: var(--channel-gold); }
+.channel-tone-cyan { --channel-tone: var(--channel-cyan); }
+.channel-tone-violet { --channel-tone: var(--channel-violet); }
+.channel-color-swatch { background-color: var(--channel-tone); }
+.channel-symbol { color: var(--channel-tone); }

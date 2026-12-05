@@ -39,3 +39,11 @@ export const SUGGESTED_BLOCKED_WORDS: string[] = [
   "stupid","idiot","moron","dumbass","dumbo","loser","scumbag","lowlife","trash","garbage",
   "shutup","shut_up","hate","ihateyou","ihatethis",
 ];
+export type ProfanityStrictness = "minimal" | "standard" | "strict";
+const WORST_SLURS = ["nigger", "nigga", "niggers", "niggas", "n1gger", "n1gga", "ni99er", "ni99a", "faggot", "kike", "spic", "chink", "gook", "wetback"];
+const STRONG_PROFANITY = ["fuck", "fucker", "fucking", "motherfucker", "shit", "bullshit", "bitch", "bitches", "asshole", "cunt", "slut", "whore"];
+export function suggestedWordsFor(level: ProfanityStrictness) {
+  if (level === "minimal") return [...WORST_SLURS];
+  if (level === "standard") return [...WORST_SLURS, ...STRONG_PROFANITY];
+  return [...SUGGESTED_BLOCKED_WORDS];
+}

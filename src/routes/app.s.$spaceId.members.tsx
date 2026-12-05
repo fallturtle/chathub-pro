@@ -7,6 +7,8 @@ import { startDm } from "@/lib/chat.functions";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ConfirmAction } from "@/components/confirm-action";
+import { canModerateMember, isMuted } from "@/lib/chat-rules";
 import { Tag, Check } from "lucide-react";
 
 export const Route = createFileRoute("/app/s/$spaceId/members")({
@@ -56,7 +58,6 @@ function MembersPage() {
     if (error) toast.error(error.message); else { toast.success("Updated"); load(); }
   };
   const ban = async (uid: string) => {
-    if (!confirm("Ban this user?")) return;
     await supabase.from("space_members").update({ banned: true }).match({ space_id: spaceId, user_id: uid });
     load();
   };
@@ -65,8 +66,13 @@ function MembersPage() {
     load();
   };
   const kick = async (uid: string) => {
-    if (!confirm("Remove from space?")) return;
     await supabase.from("space_members").delete().match({ space_id: spaceId, user_id: uid });
+    load();
+  };
+  const mute = async (uid: string, minutes: number) => {
+    const { error } = await supabase.from("space_members").update({ muted_until: minutes ? new Date(Date.now() + minutes * 60000).toISOString() : null }).match({ space_id: spaceId, user_id: uid });
+    if (error) return toast.error(error.message);
+    toast.success(minutes ? "Member muted" : "Member unmuted");
     load();
   };
   const dm = async (uid: string) => {
@@ -92,7 +98,7 @@ function MembersPage() {
   };
 
   const renderMember = (m: any) => (
-    <div key={m.user_id} className="flex items-center gap-3 p-3 rounded-lg border bg-card">
+    <div key={m.user_id} className="flex flex-wrap items-center gap-3 p-3 rounded-lg border bg-card">
       <div className="h-10 w-10 rounded-full flex items-center justify-center text-white font-bold shrink-0" style={{ background: m.profile?.avatar_color ?? "#7c3aed" }}>
         {m.profile?.username?.[0]?.toUpperCase()}
       </div>
@@ -113,7 +119,7 @@ function MembersPage() {
       {m.user_id !== user?.id ? (
         <div className="flex gap-1 shrink-0">
           <Button size="sm" variant="ghost" onClick={() => dm(m.user_id)}>DM</Button>
-          {canManage && (
+          {canModerateMember(myRole, m.role, m.user_id === user?.id) && (
             <>
               {tags.length > 0 && (
                 <Popover>
@@ -137,14 +143,15 @@ function MembersPage() {
               )}
               {isOwner && m.role === "owner" && <Button size="sm" variant="ghost" onClick={() => setRole(m.user_id, "manager")}>Demote owner</Button>}
               {isOwner && m.role === "manager" && <Button size="sm" variant="ghost" onClick={() => setRole(m.user_id, "owner")}>Make owner</Button>}
-              {m.role === "manager" && <Button size="sm" variant="ghost" onClick={() => setRole(m.user_id, "member")}>Demote</Button>}
-              {m.role === "member" && <Button size="sm" variant="ghost" onClick={() => setRole(m.user_id, "manager")}>Promote</Button>}
+              {isOwner && m.role === "manager" && <Button size="sm" variant="ghost" onClick={() => setRole(m.user_id, "member")}>Demote</Button>}
+              {isOwner && m.role === "member" && <Button size="sm" variant="ghost" onClick={() => setRole(m.user_id, "manager")}>Promote</Button>}
+              {isMuted(m.muted_until) ? <Button size="sm" variant="outline" onClick={() => mute(m.user_id, 0)}>Unmute</Button> : <Popover><PopoverTrigger asChild><Button size="sm" variant="outline">Mute</Button></PopoverTrigger><PopoverContent className="w-40 p-1">{[[5, "5 minutes"], [60, "1 hour"], [1440, "24 hours"], [10080, "7 days"]].map(([minutes, label]) => <Button key={minutes} variant="ghost" className="w-full justify-start" onClick={() => mute(m.user_id, Number(minutes))}>{label}</Button>)}</PopoverContent></Popover>}
               {m.role !== "owner" && (
                 <>
                   {m.banned
                     ? <Button size="sm" variant="ghost" onClick={() => unban(m.user_id)}>Unban</Button>
-                    : <Button size="sm" variant="ghost" onClick={() => ban(m.user_id)}>Ban</Button>}
-                  <Button size="sm" variant="ghost" className="text-destructive" onClick={() => kick(m.user_id)}>Kick</Button>
+                    : <ConfirmAction title="Ban this member?" description="They will lose access to this space." confirmLabel="Ban" onConfirm={() => ban(m.user_id)}><Button size="sm" variant="ghost">Ban</Button></ConfirmAction>}
+                  <ConfirmAction title="Remove this member?" description="They can only return by joining again." confirmLabel="Remove" onConfirm={() => kick(m.user_id)}><Button size="sm" variant="ghost" className="text-destructive">Kick</Button></ConfirmAction>
                 </>
               )}
             </>

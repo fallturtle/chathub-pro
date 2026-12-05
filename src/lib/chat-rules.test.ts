@@ -1,4 +1,6 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { strict as assert } from "node:assert";
+const expect = (actual: unknown) => ({ toBe: (expected: unknown) => assert.equal(actual, expected), toThrow: () => assert.throws(actual as () => unknown) });
 import { canModerateMember, futureSendTime, isMuted } from "./chat-rules";
 import { addonSchema, renderAddonCommand } from "./addons";
 

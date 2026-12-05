@@ -15,6 +15,13 @@
       "when": 1796412220653,
       "tag": "0001_moderation_community_scheduled_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796430558280,
+      "tag": "0002_wake_scheduled_delivery",
+      "breakpoints": true
     }
   ]
 }

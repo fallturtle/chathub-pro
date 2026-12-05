@@ -16,6 +16,8 @@ import { linkify } from "@/lib/linkify";
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { ThreadsPanel } from "@/components/threads-panel";
+import { CommunityChannel } from "@/components/community-channel";
+import { ChannelAppearance, channelColorClass, type ChannelAppearanceValue } from "@/components/channel-appearance";
 import { MessageSquare } from "lucide-react";
 
 export const Route = createFileRoute("/app/s/$spaceId/c/$channelId")({
@@ -80,11 +82,12 @@ function ChannelRoute() {
 
   return (
     <div className="flex flex-col h-full">
-      <header className="border-b px-4 py-3 flex items-center gap-3">
-        <Icon className="h-5 w-5 text-muted-foreground" />
+      <header className={`border-b px-4 py-3 flex items-center gap-3 ${channelColorClass(channel.color)}`}>
+        <span className="channel-symbol text-xl">{channel.emoji || <Icon className="h-5 w-5" />}</span>
         <div className="flex-1 min-w-0">
           <div className="font-semibold flex items-center gap-2">
             {channel.name}
+            {channel.slowmode_seconds > 0 && <span className="text-xs text-muted-foreground">{channel.slowmode_seconds}s slowmode</span>}
             {channel.type !== "general" && <span className="text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{channel.type}</span>}
           </div>
           {channel.topic && <div className="text-xs text-muted-foreground truncate">{channel.topic}</div>}
@@ -117,7 +120,7 @@ function ChannelRoute() {
             <Button onClick={tryUnlock} className="w-full" disabled={!pwd}>Unlock</Button>
           </div>
         </div>
-      ) : channel.type === "rules" || channel.type === "links" ? (
+      ) : channel.type === "community" ? <CommunityChannel channelId={channelId} canManage={canManage} blockedWords={blocked} /> : channel.type === "rules" || channel.type === "links" ? (
         <RulesOrLinksView channel={channel} canManage={canManage} onSaved={reload} />
       ) : (
         <>
@@ -203,13 +206,14 @@ function RulesOrLinksView({ channel, canManage, onSaved }: { channel: any; canMa
 
 function EditChannelDialog({ open, onOpenChange, channel, onSaved }: { open: boolean; onOpenChange: (v: boolean) => void; channel: any; onSaved: () => void }) {
   const [name, setName] = useState(channel.name);
+  const [appearance, setAppearance] = useState<ChannelAppearanceValue>({ emoji: channel.emoji ?? "", color: channel.color ?? "default", category: channel.category ?? "", slowmode_seconds: channel.slowmode_seconds ?? 0 });
   const [topic, setTopic] = useState(channel.topic ?? "");
   const [pwd, setPwd] = useState("");
   const setPassword = useServerFn(setChannelPassword);
-  useEffect(() => { setName(channel.name); setTopic(channel.topic ?? ""); setPwd(""); }, [channel.id]);
+  useEffect(() => { setName(channel.name); setTopic(channel.topic ?? ""); setPwd(""); setAppearance({ emoji: channel.emoji ?? "", color: channel.color ?? "default", category: channel.category ?? "", slowmode_seconds: channel.slowmode_seconds ?? 0 }); }, [channel.id]);
   const save = async () => {
     const slug = name.toLowerCase().replace(/[^a-z0-9-]+/g, "-").slice(0, 32);
-    const { error } = await supabase.from("channels").update({ name: slug, topic }).eq("id", channel.id);
+    const { error } = await supabase.from("channels").update({ name: slug, topic, ...appearance, emoji: appearance.emoji || null, category: appearance.category.trim() || null }).eq("id", channel.id);
     if (error) return toast.error(error.message);
     if (channel.type === "locked" && pwd) {
       try { await setPassword({ data: { channelId: channel.id, password: pwd } }); }
@@ -232,6 +236,7 @@ function EditChannelDialog({ open, onOpenChange, channel, onSaved }: { open: boo
               <Input type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} placeholder="Leave blank to keep" />
             </div>
           )}
+          <ChannelAppearance value={appearance} onChange={setAppearance} />
           <Button className="w-full" onClick={save}>Save</Button>
         </div>
       </DialogContent>

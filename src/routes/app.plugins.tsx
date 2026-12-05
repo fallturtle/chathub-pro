@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { AddonManager } from "@/components/addon-manager";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -60,7 +61,7 @@ function PluginsPage() {
         <Link to="/app"><Button variant="outline" size="sm"><ArrowLeft className="h-4 w-4 mr-1" /> Back</Button></Link>
       </div>
       <p className="text-sm text-muted-foreground">
-        Extend Atrium with extra commands, themes, and emoji. Built-in packs are managed here — third-party add-ons are coming soon.
+        Your command packs and add-ons.
       </p>
 
       <div className="space-y-3">
@@ -97,31 +98,7 @@ function PluginsPage() {
         })}
       </div>
 
-      <Card className="p-4">
-        <h2 className="font-semibold flex items-center gap-2"><Info className="h-4 w-4" /> Build your own add-on</h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Third-party plugins are on the roadmap. Every add-on is a small JSON manifest plus a set of slash-command handlers
-          that receive the raw args and return a message body. The runtime is sandboxed — plugins can't read your DMs, tokens,
-          or other users' data.
-        </p>
-        <pre className="text-[11px] bg-muted rounded p-3 mt-2 overflow-x-auto"><code>{`{
-  "id": "my-pack",
-  "name": "My command pack",
-  "version": "1.0.0",
-  "author": "@you",
-  "commands": [
-    {
-      "name": "hype",
-      "desc": "Hype up a channel",
-      "handler": "return '🔥 ' + args.toUpperCase() + ' 🔥'"
-    }
-  ]
-}`}</code></pre>
-        <p className="text-xs text-muted-foreground mt-2">
-          When third-party plugins ship, you'll be able to install them from a URL or from the Atrium marketplace, and toggle
-          them on/off per-account here. Nothing to do today.
-        </p>
-      </Card>
+      <AddonManager />
     </div>
   );
 }

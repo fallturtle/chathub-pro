@@ -1819,6 +1819,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      process_scheduled_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       app_role: "user" | "admin"

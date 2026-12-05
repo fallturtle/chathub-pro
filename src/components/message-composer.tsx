@@ -11,6 +11,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ScheduledMessages } from "./scheduled-messages";
+import { usePostingStatus } from "@/hooks/use-posting-status";
+import { readAddons, renderAddonCommand } from "@/lib/addons";
+import { Clock } from "lucide-react";
 import { EMOJI_SHORTCODES } from "@/lib/emoji-shortcodes";
 
 export type ReplyTarget = { id: string; body: string; authorName: string } | null;
@@ -67,6 +71,15 @@ export function MessageComposer({
   const { user } = useAuth();
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const postingReason = usePostingStatus(channelId);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [addonCommands, setAddonCommands] = useState<SlashCmd[]>([]);
+  useEffect(() => {
+    const load = () => setAddonCommands(readAddons().filter(p => p.enabled).flatMap(p => p.commands).filter(c => !SLASH_COMMANDS.some(core => core.name === c.name)).map(c => ({ name: c.name, desc: c.desc, run: (args: string) => renderAddonCommand(c.template, args, user?.user_metadata?.["username"] || "member") })));
+    load(); window.addEventListener("atrium:plugins-changed", load);
+    return () => window.removeEventListener("atrium:plugins-changed", load);
+  }, [user?.id]);
+  const commands = [...SLASH_COMMANDS, ...addonCommands];
   const [pollOpen, setPollOpen] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
   const [plusOpen, setPlusOpen] = useState(false);
@@ -171,14 +184,14 @@ export function MessageComposer({
 
   // Slash command suggestions
   const slashMatch = body.match(/^\/([a-z]*)$/i);
-  const suggestions = slashMatch ? SLASH_COMMANDS.filter((c) => c.name.startsWith(slashMatch[1].toLowerCase())) : [];
+  const suggestions = slashMatch ? commands.filter((c) => c.name.startsWith(slashMatch[1].toLowerCase())) : [];
 
   const applyCommand = async (cmd: SlashCmd, args: string) => {
     if (cmd.name === "poll") { setPollOpen(true); setBody(""); return; }
     if (cmd.name === "clear") { setBody(""); return; }
     if (cmd.name === "help") {
       setBody("");
-      toast.info(SLASH_COMMANDS.map((c) => `/${c.name} — ${c.desc}`).join("\n"));
+      toast.info(commands.map((c) => `/${c.name} — ${c.desc}`).join("\n"));
       return;
     }
     if (cmd.run) setBody(await cmd.run(args, { body }));
@@ -186,7 +199,7 @@ export function MessageComposer({
   };
 
   const insertMessage = async (extra?: { body?: string }) => {
-    if (!user) return null;
+    if (!user || disabled || postingReason) return null;
     const text = extra?.body ?? body.trim();
     const payload: any = { author_id: user.id, body: text, parent_id: replyTo?.id ?? null };
     if (channelId) payload.channel_id = channelId;
@@ -220,7 +233,7 @@ export function MessageComposer({
   };
 
   const send = async () => {
-    if (!body.trim() || sending) return;
+    if (!body.trim() || sending || disabled || postingReason) return;
     // /report — open the reporting UI instead of inserting a raw row
     const reportMatch = body.match(/^\/report(?:\s+@?(\S+))?(?:\s+(.+))?$/i);
     if (reportMatch && spaceId) {
@@ -233,7 +246,7 @@ export function MessageComposer({
     // Check for slash command match
     const m = body.match(/^\/([a-z]+)(?:\s+(.*))?$/i);
     if (m) {
-      const cmd = SLASH_COMMANDS.find((c) => c.name === m[1].toLowerCase());
+      const cmd = commands.find((c) => c.name === m[1].toLowerCase());
       if (cmd) { await applyCommand(cmd, m[2] ?? ""); return; }
     }
     setSending(true);
@@ -285,8 +298,8 @@ export function MessageComposer({
     } finally { setSending(false); }
   };
 
-  if (disabled) {
-    return <div className="border-t p-4 text-center text-sm text-muted-foreground bg-muted/30">You don't have permission to post here.</div>;
+  if (disabled || postingReason) {
+    return <div className="border-t p-4 text-center text-sm text-muted-foreground bg-muted/30">{postingReason || "You don't have permission to post here."}</div>;
   }
 
   return (
@@ -354,6 +367,7 @@ export function MessageComposer({
               <button onClick={() => { setPlusOpen(false); setGifOpen(true); }} className="w-full flex items-center gap-2 px-2 py-1.5 hover:bg-accent rounded text-sm"><ImageIcon className="h-4 w-4" /> GIF / sticker</button>
               <button onClick={() => { setPlusOpen(false); setPollOpen(true); }} className="w-full flex items-center gap-2 px-2 py-1.5 hover:bg-accent rounded text-sm"><BarChart3 className="h-4 w-4" /> Poll</button>
               <button onClick={() => { setPlusOpen(false); setShowEmoji(true); }} className="w-full flex items-center gap-2 px-2 py-1.5 hover:bg-accent rounded text-sm"><Smile className="h-4 w-4" /> Emoji</button>
+              <Button variant="ghost" className="w-full justify-start text-sm px-2" onClick={() => { setPlusOpen(false); setScheduleOpen(true); }}><Clock className="h-4 w-4 mr-2" />Scheduled messages</Button>
             </PopoverContent>
           </Popover>
           <input ref={fileRef} type="file" hidden onChange={onPickFile} />
@@ -403,6 +417,7 @@ export function MessageComposer({
           setBody(""); onClearReply?.();
         }}
       />
+      <ScheduledMessages open={scheduleOpen} onOpenChange={setScheduleOpen} channelId={channelId} dmThreadId={dmThreadId} body={body} parentId={replyTo?.id} onScheduled={() => { setBody(""); onClearReply?.(); if (draftKey) localStorage.removeItem(draftKey); }} />
       <GifDialog open={gifOpen} onOpenChange={setGifOpen} onSubmit={sendGifUrl} />
     </div>
   );
