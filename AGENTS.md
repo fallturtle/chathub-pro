@@ -4,3 +4,4 @@
 - Outside add-ons are validated declarative JSON command templates, never evaluated JavaScript; this prevents installed packs from accessing sessions or conversations.
 - Scheduled delivery runs as a database job and rechecks posting permissions at delivery; closing the app must not cancel delivery or bypass moderation.
 - Community discussion uses posts and a separate reply table with derived vote totals; ordinary chat messages remain separate.
+- Each content route supplies its own metadata through `routeHead`; root metadata is not a substitute for shareable page descriptions.

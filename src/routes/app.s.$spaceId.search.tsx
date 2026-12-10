@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,6 +8,7 @@ import { Search } from "lucide-react";
 import { format } from "date-fns";
 
 export const Route = createFileRoute("/app/s/$spaceId/search")({
+  head: () => routeHead("Message search — Atrium", "Find messages across your Atrium space."),
   component: SearchPage,
 });
 

@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/signup")({
-  head: () => ({ meta: [{ title: "Sign up — Atrium" }] }),
+  head: () => routeHead("Create an account — Atrium", "Join Atrium and create your community account."),
   component: SignupPage,
 });
 

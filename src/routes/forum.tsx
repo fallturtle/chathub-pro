@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,12 +11,7 @@ import { formatDistanceToNow } from "date-fns";
 import { MessageCircle, ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/forum")({
-  head: () => ({
-    meta: [
-      { title: "Atrium Forum — Community Q&A" },
-      { name: "description", content: "Ask questions and share answers with the Atrium community." },
-    ],
-  }),
+  head: () => routeHead("Community Q&A — Atrium", "Ask questions and share answers with the Atrium community."),
   component: SiteForum,
 });
 

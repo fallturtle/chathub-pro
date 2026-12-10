@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +13,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/s/$spaceId/events")({
+  head: () => routeHead("Space events — Atrium", "Plan events and manage your Atrium RSVPs."),
   component: EventsPage,
 });
 

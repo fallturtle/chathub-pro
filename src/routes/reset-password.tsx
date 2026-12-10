@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/reset-password")({ component: ResetPwd });
+export const Route = createFileRoute("/reset-password")({
+  head: () => routeHead("Reset password — Atrium", "Choose a new password for your Atrium account."), component: ResetPwd });
 
 function ResetPwd() {
   const nav = useNavigate();

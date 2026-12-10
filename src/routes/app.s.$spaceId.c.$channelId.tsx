@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +22,7 @@ import { ChannelAppearance, channelColorClass, type ChannelAppearanceValue } fro
 import { MessageSquare } from "lucide-react";
 
 export const Route = createFileRoute("/app/s/$spaceId/c/$channelId")({
+  head: () => routeHead("Channel conversation — Atrium", "Chat, discuss community posts, and schedule messages in Atrium."),
   component: ChannelRoute,
 });
 
@@ -94,7 +96,7 @@ function ChannelRoute() {
         </div>
         {canManage && (
           <>
-            <Button size="icon" variant="ghost" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" /></Button>
+            <Button aria-label="Edit channel" size="icon" variant="ghost" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" /></Button>
             <ConfirmAction title="Delete this channel?" description="Messages and channel content here may be removed. This cannot be undone." confirmLabel="Delete channel" onConfirm={async () => {
               const { count } = await supabase.from("channels").select("id", { count: "exact", head: true }).eq("space_id", spaceId);
               if ((count ?? 0) <= 1) return toast.error("A space must have at least one channel");

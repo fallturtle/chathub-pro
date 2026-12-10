@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +16,7 @@ import { suggestedWordsFor, type ProfanityStrictness, SUGGESTED_BLOCKED_WORDS } 
 import { Search } from "lucide-react";
 
 export const Route = createFileRoute("/app/s/$spaceId/settings")({
+  head: () => routeHead("Space settings — Atrium", "Customize your Atrium space and moderation preferences."),
   component: SpaceSettings,
 });
 
@@ -38,6 +40,8 @@ function SpaceSettings() {
   const reload = async () => {
     const { data: s } = await supabase.from("spaces").select("*").eq("id", spaceId).maybeSingle();
     setSpace(s);
+    const stored = (s?.settings as Record<string, unknown> | null)?.["profanityStrictness"];
+    if (stored === "minimal" || stored === "standard" || stored === "strict") setStrictness(stored);
     const { data: jc } = await supabase.from("space_join_codes").select("join_code").eq("space_id", spaceId).maybeSingle();
     setJoinCode((jc as any)?.join_code ?? "");
     const { data: bw } = await supabase.from("filters_blocked").select("*").eq("space_id", spaceId);
@@ -58,8 +62,9 @@ function SpaceSettings() {
 
   const addBlocked = async (words: string[]) => {
     const rows = words.map((w) => ({ space_id: spaceId, word: w.toLowerCase().trim() })).filter(r => r.word);
-    if (!rows.length) return;
-    const { error } = await supabase.from("filters_blocked").insert(rows.filter(r => !blocked.some(b => b.word === r.word)));
+    const missing = [...new Map(rows.map(r => [r.word, r])).values()].filter(r => !blocked.some(b => b.word === r.word));
+    if (!missing.length) return;
+    const { error } = await supabase.from("filters_blocked").insert(missing);
     if (error) return toast.error(error.message);
     setNewWord("");
     reload();
@@ -113,7 +118,7 @@ function SpaceSettings() {
           <section>
             <h2 className="font-semibold mb-2">Blocked words</h2>
             <p className="text-sm text-muted-foreground mb-2">Matches will be replaced with #### in messages.</p>
-            <div className="flex flex-wrap gap-2 mb-3"><Select value={strictness} onValueChange={v => setStrictness(v as ProfanityStrictness)}><SelectTrigger className="w-52" aria-label="Profanity strictness"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="minimal">Minimal — worst slurs</SelectItem><SelectItem value="standard">Standard — strong profanity</SelectItem><SelectItem value="strict">Strict — full suggested list</SelectItem></SelectContent></Select><Button variant="outline" onClick={() => addBlocked(suggestions)}>Add {strictness} suggestions</Button></div>
+            <div className="flex flex-wrap gap-2 mb-3"><Select value={strictness} onValueChange={v => setStrictness(v as ProfanityStrictness)}><SelectTrigger className="w-52" aria-label="Profanity strictness"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="minimal">Minimal — worst slurs</SelectItem><SelectItem value="standard">Standard — strong profanity</SelectItem><SelectItem value="strict">Strict — full suggested list</SelectItem></SelectContent></Select><Button variant="outline" onClick={async () => { await addBlocked(suggestions); const { error } = await supabase.from("spaces").update({ settings: { ...space.settings, profanityStrictness: strictness } }).eq("id", spaceId); if (error) toast.error(error.message); }}>Add {strictness} suggestions</Button></div>
             <div className="flex flex-wrap gap-2 mb-2">
               <Input value={newWord} onChange={(e) => setNewWord(e.target.value)} placeholder="word" onKeyDown={(e) => e.key === "Enter" && addBlocked([newWord])} />
               <Button onClick={() => addBlocked([newWord])}>Add</Button>

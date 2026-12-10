@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -22,6 +23,7 @@ import { toast } from "sonner";
 import { ChannelAppearance, channelColorClass, type ChannelAppearanceValue } from "@/components/channel-appearance";
 
 export const Route = createFileRoute("/app/s/$spaceId")({
+  head: () => routeHead("Community space — Atrium", "Your Atrium channels, discussions, and community tools."),
   component: SpaceLayout,
 });
 

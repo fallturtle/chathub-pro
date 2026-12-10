@@ -3,6 +3,7 @@ import { strict as assert } from "node:assert";
 const expect = (actual: unknown) => ({ toBe: (expected: unknown) => assert.equal(actual, expected), toThrow: () => assert.throws(actual as () => unknown) });
 import { canModerateMember, futureSendTime, isMuted } from "./chat-rules";
 import { addonSchema, renderAddonCommand } from "./addons";
+import { suggestedWordsFor } from "./blocked-words";
 
 describe("space moderation", () => {
   test("managers control members, not managers or owners", () => {
@@ -30,4 +31,10 @@ test("outside add-ons cannot supply executable handlers", () => {
 });
 test("add-on variables render as data, never execute", () => {
   expect(renderAddonCommand("{{username}}: {{args}}", "{{username}}", "Micah")).toBe("Micah: {{username}}");
+});
+test("minimal profanity suggestions contain worst slurs, not ordinary profanity", () => {
+  expect(suggestedWordsFor("minimal").includes("nigger")).toBe(true);
+  expect(suggestedWordsFor("minimal").includes("fuck")).toBe(false);
+  expect(suggestedWordsFor("standard").includes("fuck")).toBe(true);
+  expect(suggestedWordsFor("strict").includes("damn")).toBe(true);
 });

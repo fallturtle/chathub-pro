@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +12,7 @@ import { ConfirmAction } from "@/components/confirm-action";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/s/$spaceId/bots")({
+  head: () => routeHead("Space bots — Atrium", "Manage automated responses for your Atrium community."),
   component: BotsPage,
 });
 

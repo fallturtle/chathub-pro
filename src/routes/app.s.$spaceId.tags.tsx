@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +9,7 @@ import { Tag, X } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/s/$spaceId/tags")({
+  head: () => routeHead("Custom tags — Atrium", "Organize Atrium members with custom tags."),
   component: TagsPage,
 });
 

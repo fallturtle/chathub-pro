@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { MessageSquare, Users, Hash, Lock, Calendar, Vote, Webhook, Tag, Search, Shield, Sparkles, Bot, ChevronLeft, ChevronRight, Download, List } from "lucide-react";
@@ -5,16 +6,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/")({
+  head: () => routeHead("Chat for communities — Atrium", "Spaces, channels, DMs, polls, events, and bots — brought to you by The Artistry Hub."),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();
     if (data.session) throw redirect({ to: "/app" });
   },
-  head: () => ({
-    meta: [
-      { title: "Atrium — Chat for communities" },
-      { name: "description", content: "Spaces, channels, DMs, polls, events, and bots — brought to you by The Artistry Hub." },
-    ],
-  }),
   component: Landing,
 });
 

@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AddonManager } from "@/components/addon-manager";
@@ -6,7 +7,8 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Puzzle, Sparkles, Palette, MessageSquare, Dice5, Info } from "lucide-react";
 
-export const Route = createFileRoute("/app/plugins")({ component: PluginsPage });
+export const Route = createFileRoute("/app/plugins")({
+  head: () => routeHead("Plugins & add-ons — Atrium", "Manage Atrium command packs and import safe outside add-ons."), component: PluginsPage });
 
 type Plugin = {
   id: string;

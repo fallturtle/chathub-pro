@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,6 +7,7 @@ import { MessageList } from "@/components/message-list";
 import { MessageComposer } from "@/components/message-composer";
 
 export const Route = createFileRoute("/app/dm/$threadId")({
+  head: () => routeHead("Direct conversation — Atrium", "Your private Atrium conversation and scheduled messages."),
   component: DmRoute,
 });
 

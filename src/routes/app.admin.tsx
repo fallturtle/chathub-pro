@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Shield, AlertTriangle, ArrowLeft, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/app/admin")({ component: AdminPage });
+export const Route = createFileRoute("/app/admin")({
+  head: () => routeHead("Site administration — Atrium", "Review reports, appeals, and account access in Atrium."), component: AdminPage });
 
 function AdminPage() {
   const { user } = useAuth();

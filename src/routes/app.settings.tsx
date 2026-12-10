@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/app/settings")({
+  head: () => routeHead("Your settings — Atrium", "Personalize your Atrium account and notification preferences."),
   component: UserSettings,
 });
 

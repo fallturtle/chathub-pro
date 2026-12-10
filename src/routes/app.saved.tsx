@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Bookmark, Trash2, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/app/saved")({ component: SavedPage });
+export const Route = createFileRoute("/app/saved")({
+  head: () => routeHead("Saved messages — Atrium", "Return to your bookmarked Atrium messages."), component: SavedPage });
 
 function SavedPage() {
   const { user } = useAuth();

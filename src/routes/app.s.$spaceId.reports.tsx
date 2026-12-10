@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,7 +10,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { AlertTriangle, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/app/s/$spaceId/reports")({ component: ReportsPage });
+export const Route = createFileRoute("/app/s/$spaceId/reports")({
+  head: () => routeHead("Space reports — Atrium", "Review member reports for your Atrium community."), component: ReportsPage });
 
 function ReportsPage() {
   const { spaceId } = useParams({ from: "/app/s/$spaceId/reports" });

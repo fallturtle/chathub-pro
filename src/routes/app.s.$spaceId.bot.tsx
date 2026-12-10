@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -13,6 +14,7 @@ import { Webhook, Copy, RotateCw, Trash2, Power } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/s/$spaceId/bot")({
+  head: () => routeHead("Space webhooks — Atrium", "Manage named webhook senders for your Atrium space."),
   component: BotPage,
 });
 

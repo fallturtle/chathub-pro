@@ -1,3 +1,4 @@
+import { routeHead } from "@/lib/route-head";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +13,7 @@ import { canModerateMember, isMuted } from "@/lib/chat-rules";
 import { Tag, Check } from "lucide-react";
 
 export const Route = createFileRoute("/app/s/$spaceId/members")({
+  head: () => routeHead("Space members — Atrium", "Manage Atrium member roles, tags, and mute durations."),
   component: MembersPage,
 });
 
