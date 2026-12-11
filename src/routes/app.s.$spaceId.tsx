@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { setChannelPassword } from "@/lib/chat.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { Hash, Megaphone, BookOpen, Link as LinkIcon, Lock, Plus, Settings, Users, Calendar, Bot, ChevronDown, Search, Tag, MessageCircle, Webhook, Flag } from "lucide-react";
+import { Hash, Megaphone, BookOpen, Link as LinkIcon, Lock, Plus, Settings, Users, Calendar, Bot, ChevronDown, Search, Tag, MessageCircle, Webhook, Flag, Menu } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ConfirmAction } from "@/components/confirm-action";
 import { toast } from "sonner";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { ChannelAppearance, channelColorClass, type ChannelAppearanceValue } from "@/components/channel-appearance";
 
 export const Route = createFileRoute("/app/s/$spaceId")({
@@ -45,6 +46,9 @@ function SpaceLayout() {
   const [channels, setChannels] = useState<any[]>([]);
   const [role, setRole] = useState<string>("member");
   const [createOpen, setCreateOpen] = useState(false);
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const [banned, setBanned] = useState(false);
+  useEffect(() => setNavigationOpen(false), [path]);
   const [joinCode, setJoinCode] = useState<string>("");
 
   const reloadChannels = async () => {
@@ -56,7 +60,7 @@ function SpaceLayout() {
     if (!user) return;
     supabase.from("spaces").select("*").eq("id", spaceId).maybeSingle().then(({ data }) => setSpace(data));
     reloadChannels();
-    supabase.from("space_members").select("role").eq("space_id", spaceId).eq("user_id", user.id).maybeSingle().then(({ data }) => setRole((data as any)?.role ?? "member"));
+    supabase.from("space_members").select("role,banned").eq("space_id", spaceId).eq("user_id", user.id).maybeSingle().then(({ data }) => { setRole(data?.role ?? "member"); setBanned(data?.banned ?? false); });
     supabase.from("space_join_codes").select("join_code").eq("space_id", spaceId).maybeSingle().then(({ data }) => setJoinCode((data as any)?.join_code ?? ""));
     const ch = supabase
       .channel(`sp-${spaceId}`)
@@ -78,9 +82,8 @@ function SpaceLayout() {
     }
   }, [channels, path, spaceId, nav]);
 
-  return (
-    <div className="flex h-full">
-      <aside className="w-60 border-r flex flex-col bg-sidebar">
+  const navigation = (
+      <div className="h-full min-h-0 flex flex-col bg-sidebar">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="px-4 py-3 border-b font-bold text-left flex items-center justify-between hover:bg-sidebar-accent">
@@ -108,7 +111,8 @@ function SpaceLayout() {
               confirmLabel="Leave"
               onConfirm={async () => {
                 if (!user) return;
-                await supabase.from("space_members").delete().match({ space_id: spaceId, user_id: user.id });
+                const { error } = await supabase.from("space_members").delete().match({ space_id: spaceId, user_id: user.id });
+                if (error) { toast.error(error.message); return; }
                 nav({ to: "/app" });
               }}
             >
@@ -138,8 +142,23 @@ function SpaceLayout() {
             </button>
           )}
         </div>
-      </aside>
-      <div className="flex-1 min-w-0 flex flex-col">
+      </div>
+  );
+  if (banned) return <div className="flex-1 flex flex-col items-center justify-center p-6 gap-4 text-center"><h1 className="text-xl font-semibold">You are banned from this space</h1><p className="text-sm text-muted-foreground">Only a space manager or owner can remove this ban.</p><Button onClick={() => nav({ to: "/app" })}>Back to messages</Button></div>;
+  return (
+    <div className="flex h-full min-h-0 w-full">
+      <aside className="hidden md:flex w-60 shrink-0 border-r flex-col min-h-0">{navigation}</aside>
+      <Sheet open={navigationOpen} onOpenChange={setNavigationOpen}>
+        <SheetContent side="left" className="w-[min(20rem,90vw)] p-0 flex flex-col gap-0" aria-describedby={undefined}>
+          <SheetTitle className="px-4 py-4 border-b">Channels</SheetTitle>
+          <div className="flex-1 min-h-0">{navigation}</div>
+        </SheetContent>
+      </Sheet>
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col">
+        <div className="md:hidden grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 border-b px-3 py-1 shrink-0">
+          <Button size="icon" variant="ghost" aria-label="Open channels" onClick={() => setNavigationOpen(true)}><Menu className="h-5 w-5" /></Button>
+          <span className="font-semibold truncate">{space?.name ?? "Space"}</span>
+        </div>
         <Outlet />
       </div>
       <CreateChannelDialog open={createOpen} onOpenChange={setCreateOpen} spaceId={spaceId} onCreated={reloadChannels} />

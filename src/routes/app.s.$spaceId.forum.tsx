@@ -67,7 +67,7 @@ function ForumPage() {
 
   if (active) {
     return (
-      <div className="p-6 max-w-3xl mx-auto space-y-4">
+      <div className="p-4 sm:p-6 max-w-3xl mx-auto w-full min-h-0 overflow-y-auto space-y-4">
         <button onClick={() => setActive(null)} className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1"><ChevronLeft className="h-4 w-4" /> Back to forum</button>
         <div className="border rounded-lg p-4 bg-card">
           <div className="flex items-start justify-between gap-2">
@@ -116,13 +116,13 @@ function ForumPage() {
   }
 
   return (
-    <div className="p-6 max-w-3xl mx-auto space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
+    <div className="p-4 sm:p-6 max-w-3xl mx-auto w-full min-h-0 overflow-y-auto space-y-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold flex items-center gap-2"><MessageCircle className="h-6 w-6" /> Forum</h1>
           <p className="text-sm text-muted-foreground">Ask questions anonymously. No usernames are stored.</p>
         </div>
-        <Button onClick={() => setCreating((v) => !v)}><Plus className="h-4 w-4 mr-1" /> Ask</Button>
+        <Button className="shrink-0" onClick={() => setCreating((v) => !v)}><Plus className="h-4 w-4 mr-1" /> Ask</Button>
       </div>
 
       {creating && (

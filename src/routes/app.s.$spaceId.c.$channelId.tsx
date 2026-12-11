@@ -83,17 +83,20 @@ function ChannelRoute() {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <header className={`border-b px-4 py-3 flex items-center gap-3 ${channelColorClass(channel.color)}`}>
-        <span className="channel-symbol text-xl">{channel.emoji || <Icon className="h-5 w-5" />}</span>
-        <div className="flex-1 min-w-0">
-          <div className="font-semibold flex items-center gap-2">
-            {channel.name}
+    <div className="flex flex-col h-full min-h-0 w-full">
+      <header className={`border-b px-3 py-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 shrink-0 ${channelColorClass(channel.color)}`}>
+        <div className="flex items-center gap-2 min-w-0">
+        <span className="channel-symbol text-xl shrink-0">{channel.emoji || <Icon className="h-5 w-5" />}</span>
+        <div className="min-w-0">
+          <div className="font-semibold truncate">{channel.name}</div>
+          <div className="hidden sm:flex items-center gap-2">
             {channel.slowmode_seconds > 0 && <span className="text-xs text-muted-foreground">{channel.slowmode_seconds}s slowmode</span>}
             {channel.type !== "general" && <span className="text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{channel.type}</span>}
           </div>
           {channel.topic && <div className="text-xs text-muted-foreground truncate">{channel.topic}</div>}
         </div>
+        </div>
+        <div className="flex items-center shrink-0 gap-0 sm:gap-1">
         {canManage && (
           <>
             <Button aria-label="Edit channel" size="icon" variant="ghost" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" /></Button>
@@ -104,12 +107,13 @@ function ChannelRoute() {
               if (error) toast.error(error.message);
               else nav({ to: "/app/s/$spaceId", params: { spaceId } });
             }}>
-              <Button size="icon" variant="ghost"><Trash2 className="h-4 w-4" /></Button>
+              <Button size="icon" variant="ghost" aria-label="Delete channel" className="h-8 w-8"><Trash2 className="h-4 w-4" /></Button>
             </ConfirmAction>
           </>
         )}
-        <Button size="icon" variant="ghost" onClick={() => setPinnedOpen(true)} title="Pinned"><Pin className="h-4 w-4" /></Button>
-        <Button size="icon" variant="ghost" onClick={() => setThreadsOpen(true)} title="Threads"><MessageSquare className="h-4 w-4" /></Button>
+        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setPinnedOpen(true)} title="Pinned"><Pin className="h-4 w-4" /></Button>
+        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setThreadsOpen(true)} title="Threads"><MessageSquare className="h-4 w-4" /></Button>
+        </div>
       </header>
 
       {isLocked ? (

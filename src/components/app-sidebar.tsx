@@ -22,7 +22,7 @@ type Space = {
   icon_url: string | null;
 };
 
-export function AppSidebar() {
+export function AppSidebar({ mobile = false }: { mobile?: boolean }) {
   const { user, profile, signOut } = useAuth();
   const nav = useNavigate();
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -66,10 +66,10 @@ export function AppSidebar() {
   const isActive = (id: string) => path.includes(`/app/s/${id}`);
 
   return (
-    <aside className="flex h-full">
+    <aside className="flex h-full min-h-0 w-full">
       {/* Spaces rail */}
-      <div className="w-[72px] bg-sidebar border-r flex flex-col items-center py-3 gap-2 overflow-y-auto">
-        <Link to="/app" title="Direct messages">
+      <div className={`${mobile ? "w-full px-3" : "w-[72px] border-r"} bg-sidebar flex flex-col items-center py-3 gap-2 overflow-y-auto`}>
+        <Link to="/app" title="Direct messages" className={mobile ? "flex items-center gap-3 w-full" : ""}>
           <div
             className={`h-12 w-12 rounded-2xl flex items-center justify-center transition-all ${
               path === "/app" || path.startsWith("/app/dm")
@@ -79,12 +79,13 @@ export function AppSidebar() {
           >
             <MessageSquare className="h-5 w-5" />
           </div>
+          {mobile && <span className="font-medium">Direct messages</span>}
         </Link>
         <div className="h-px w-8 bg-border my-1" />
         {spaces.map((s) => (
-          <Link key={s.id} to="/app/s/$spaceId" params={{ spaceId: s.id }} title={s.name}>
+          <Link key={s.id} to="/app/s/$spaceId" params={{ spaceId: s.id }} title={s.name} className={mobile ? "flex items-center gap-3 w-full" : ""}>
             <div
-              className={`h-12 w-12 flex items-center justify-center text-xl font-bold transition-all overflow-hidden ${
+              className={`h-12 w-12 shrink-0 flex items-center justify-center text-xl font-bold transition-all overflow-hidden ${
                 isActive(s.id) ? "rounded-xl ring-2 ring-primary" : "rounded-2xl hover:rounded-xl"
               }`}
               style={{ background: s.icon_bg ?? "#7c3aed", color: "white" }}
@@ -95,21 +96,22 @@ export function AppSidebar() {
                 <span>{s.icon_emoji ?? s.name.slice(0, 1).toUpperCase()}</span>
               )}
             </div>
+            {mobile && <span className="font-medium truncate">{s.name}</span>}
           </Link>
         ))}
         <button
           onClick={() => setOpenCreate(true)}
           title="Create space"
-          className="h-12 w-12 rounded-2xl bg-sidebar-accent text-green-500 flex items-center justify-center hover:rounded-xl hover:bg-green-500 hover:text-white transition-all"
+          className={`${mobile ? "w-full gap-3 px-3 justify-start" : "w-12 justify-center"} h-12 rounded-md bg-sidebar-accent text-sidebar-foreground flex items-center transition-all hover:bg-accent`}
         >
-          <Plus className="h-5 w-5" />
+          <Plus className="h-5 w-5" />{mobile && "Create space"}
         </button>
         <button
           onClick={() => setOpenJoin(true)}
           title="Join / Browse"
-          className="h-12 w-12 rounded-2xl bg-sidebar-accent text-sidebar-foreground flex items-center justify-center hover:rounded-xl hover:bg-primary hover:text-primary-foreground transition-all"
+          className={`${mobile ? "w-full gap-3 px-3 justify-start" : "w-12 justify-center"} h-12 rounded-md bg-sidebar-accent text-sidebar-foreground flex items-center hover:bg-primary hover:text-primary-foreground transition-all`}
         >
-          <Compass className="h-5 w-5" />
+          <Compass className="h-5 w-5" />{mobile && "Browse or join spaces"}
         </button>
         <div className="flex-1" />
         <DropdownMenu>

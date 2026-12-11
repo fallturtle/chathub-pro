@@ -60,9 +60,9 @@ function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="flex items-center justify-between px-6 py-4 border-b">
-        <div className="flex items-center gap-2 font-bold text-lg">
+    <div className="min-h-screen bg-background text-foreground font-reading">
+      <header className="flex items-center justify-between gap-2 px-3 sm:px-6 py-4 border-b">
+        <div className="flex items-center gap-2 font-display font-bold text-lg">
           <span className="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-md bg-gradient-to-br from-primary to-pink-500 text-white">A</span>
           <span className="overflow-hidden inline-block" style={{ width: showBrand ? "auto" : 0 }}>
             {showBrand && <span className="brand-slide-in">Atrium</span>}
@@ -74,8 +74,8 @@ function Landing() {
           <Link to="/signup"><Button>Sign up</Button></Link>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-6 py-20 text-center">
-        <h1 className="text-5xl md:text-6xl font-bold tracking-tight">
+      <main className="mx-auto max-w-5xl px-4 sm:px-6 py-12 sm:py-20 text-center">
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold">
           <span className="hero-animate">Your community,</span><br />
           <span className="hero-animate" style={{ animationDelay: "150ms" }}>all in one space.</span>
         </h1>
@@ -83,7 +83,7 @@ function Landing() {
         <p className="mt-3 text-sm font-medium tracking-wide text-primary">
           Brought to you by <span className="hub-float">The Artistry Hub</span>
         </p>
-        <div className="mt-10 flex justify-center gap-3">
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Link to="/signup"><Button size="lg">Get started — it's free</Button></Link>
           <Link to="/login"><Button size="lg" variant="outline">I have an account</Button></Link>
         </div>
@@ -102,7 +102,7 @@ function Landing() {
             {visible.map((f) => (
               <div key={f.title} className="rounded-lg border p-5 text-left bg-card">
                 <f.icon className="h-5 w-5 text-primary" />
-                <div className="mt-3 font-semibold">{f.title}</div>
+                <div className="mt-3 font-display font-semibold">{f.title}</div>
                 <div className="text-sm text-muted-foreground">{f.desc}</div>
               </div>
             ))}

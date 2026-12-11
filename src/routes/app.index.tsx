@@ -101,8 +101,8 @@ function DmHome() {
   };
 
   return (
-    <div className="flex h-full">
-      <div className="w-72 border-r flex flex-col">
+    <div className="flex h-full min-h-0 w-full">
+      <div className="w-full md:w-72 md:shrink-0 md:border-r flex flex-col min-h-0">
         <div className="p-3 border-b">
           <div className="relative">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -152,7 +152,7 @@ function DmHome() {
           )}
         </div>
       </div>
-      <div className="flex-1 flex items-center justify-center text-muted-foreground">
+      <div className="hidden md:flex flex-1 items-center justify-center text-muted-foreground">
         <div className="text-center">
           <MessageSquare className="h-12 w-12 mx-auto opacity-30" />
           <p className="mt-3">Pick a conversation or start a new one.</p>

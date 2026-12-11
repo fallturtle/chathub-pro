@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { MessageSquare, Compass, Settings, Bookmark, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 
@@ -12,6 +13,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, signOut } = useAuth();
   const path = useRouterState({ select: (r) => r.location.pathname });
   const [ban, setBan] = useState<any | null | undefined>(undefined);
+  const [spacesOpen, setSpacesOpen] = useState(false);
+  useEffect(() => setSpacesOpen(false), [path]);
   const [appealBody, setAppealBody] = useState("");
   const [appealSent, setAppealSent] = useState(false);
 
@@ -68,16 +71,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isActive = (p: string) => path === p || path.startsWith(p + "/");
 
   return (
-    <div className="flex flex-col md:flex-row h-screen w-full overflow-hidden bg-background text-foreground">
+    <div className="flex flex-col md:flex-row h-dvh w-full overflow-hidden bg-background text-foreground">
       <div className="hidden md:flex"><AppSidebar /></div>
-      <main className="flex-1 min-w-0 flex flex-col overflow-hidden">{children}</main>
+      <main className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">{children}</main>
       {/* Mobile bottom bar */}
-      <nav className="md:hidden border-t bg-sidebar flex items-stretch justify-around shrink-0">
+      <nav aria-label="Main navigation" className="md:hidden border-t bg-sidebar flex items-stretch justify-around shrink-0 pb-[env(safe-area-inset-bottom)]">
         <MobileTab to="/app" active={path === "/app" || path.startsWith("/app/dm")} Icon={MessageSquare} label="DMs" />
-        <MobileTab to="/app" active={false} Icon={Compass} label="Spaces" onClick={() => document.dispatchEvent(new CustomEvent("open-spaces-sheet"))} />
+        <MobileTab to="/app" active={path.startsWith("/app/s/")} Icon={Compass} label="Spaces" onClick={() => setSpacesOpen(true)} />
         <MobileTab to="/app/saved" active={isActive("/app/saved")} Icon={Bookmark} label="Saved" />
         <MobileTab to="/app/settings" active={isActive("/app/settings")} Icon={Settings} label="Me" />
       </nav>
+      <Sheet open={spacesOpen} onOpenChange={setSpacesOpen}>
+        <SheetContent side="left" className="w-[min(20rem,90vw)] p-0 flex flex-col gap-0" aria-describedby={undefined}>
+          <SheetTitle className="px-4 py-4 border-b">Your spaces</SheetTitle>
+          <div className="flex-1 min-h-0"><AppSidebar mobile /></div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
@@ -85,12 +94,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 function MobileTab({ to, active, Icon, label, onClick }: { to: string; active: boolean; Icon: any; label: string; onClick?: () => void }) {
   const nav = useNavigate();
   return (
-    <button
-      onClick={() => { onClick?.(); nav({ to }); }}
-      className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-xs ${active ? "text-primary" : "text-muted-foreground"}`}
+    <Button variant="ghost"
+      onClick={() => { if (onClick) onClick(); else nav({ to }); }}
+      className={`flex-1 h-auto rounded-none flex flex-col items-center justify-center gap-0.5 py-2 text-xs ${active ? "text-primary" : "text-muted-foreground"}`}
     >
       <Icon className="h-5 w-5" />
       <span>{label}</span>
-    </button>
+    </Button>
   );
 }

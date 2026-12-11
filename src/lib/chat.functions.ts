@@ -95,9 +95,13 @@ export const joinSpaceByCode = createServerFn({ method: "POST" })
       }
     }
     if (!spaceId) throw new Error("Invalid code");
-    await supabaseAdmin
-      .from("space_members")
-      .upsert({ space_id: spaceId, user_id: userId, role: "member" }, { onConflict: "space_id,user_id" });
+    const { data: membership } = await supabaseAdmin.from("space_members").select("banned").match({ space_id: spaceId, user_id: userId }).maybeSingle();
+    if (membership?.banned) throw new Error("You are banned from this space");
+    const { error } = await supabaseAdmin.from("space_members").upsert(
+      { space_id: spaceId, user_id: userId, role: "member" },
+      { onConflict: "space_id,user_id", ignoreDuplicates: true },
+    );
+    if (error) throw new Error("Could not join this space");
     return { spaceId };
   });
 
@@ -113,12 +117,13 @@ export const joinPublicSpace = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!sp) throw new Error("Space not found");
     if (sp.visibility !== "public") throw new Error("Space is not public");
-    await supabaseAdmin
-      .from("space_members")
-      .upsert(
-        { space_id: sp.id, user_id: userId, role: "member" },
-        { onConflict: "space_id,user_id" },
-      );
+    const { data: membership } = await supabaseAdmin.from("space_members").select("banned").match({ space_id: sp.id, user_id: userId }).maybeSingle();
+    if (membership?.banned) throw new Error("You are banned from this space");
+    const { error } = await supabaseAdmin.from("space_members").upsert(
+      { space_id: sp.id, user_id: userId, role: "member" },
+      { onConflict: "space_id,user_id", ignoreDuplicates: true },
+    );
+    if (error) throw new Error("Could not join this space");
     return { spaceId: sp.id };
   });
 

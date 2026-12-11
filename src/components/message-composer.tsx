@@ -303,7 +303,7 @@ export function MessageComposer({
   }
 
   return (
-    <div className="border-t relative">
+    <div className="border-t relative shrink-0">
       {replyTo && (
         <div className="flex items-center gap-2 px-3 py-1.5 bg-accent/40 border-b text-xs">
           <Reply className="h-3 w-3 text-primary" />
@@ -400,9 +400,9 @@ export function MessageComposer({
             }}
             rows={1}
             placeholder={placeholder + "  ·  Try /help"}
-            className="flex-1 resize-none rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            className="flex-1 min-w-0 resize-none rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
-          <Button onClick={send} disabled={sending || !body.trim()}><Send className="h-4 w-4" /></Button>
+          <Button size="icon" className="shrink-0" aria-label="Send message" onClick={send} disabled={sending || !body.trim()}><Send className="h-4 w-4" /></Button>
         </div>
       </div>
       <PollDialog

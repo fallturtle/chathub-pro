@@ -38,6 +38,7 @@ export function JoinSpaceDialog({ open, onOpenChange }: { open: boolean; onOpenC
         .from("space_members")
         .select("space_id")
         .eq("user_id", user.id)
+        .eq("banned", false)
         .then(({ data }) => setJoinedIds(new Set((data ?? []).map((r: any) => r.space_id))));
     }
   }, [open, user]);
