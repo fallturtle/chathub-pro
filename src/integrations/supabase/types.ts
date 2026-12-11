@@ -1823,6 +1823,16 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      search_member_directory: {
+        Args: { query_text: string }
+        Returns: {
+          avatar_color: string
+          avatar_url: string
+          display_name: string
+          id: string
+          username: string
+        }[]
+      }
     }
     Enums: {
       app_role: "user" | "admin"

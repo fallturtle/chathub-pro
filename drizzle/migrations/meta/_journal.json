@@ -29,6 +29,13 @@
       "when": 1796873379659,
       "tag": "0003_index_priority_features",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796956670570,
+      "tag": "0004_scope_selected_profile_and_settings_reads",
+      "breakpoints": true
     }
   ]
 }
