@@ -57,6 +57,13 @@
       "when": 1797095465078,
       "tag": "0007_preserve_trusted_triggers_and_owner_record",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797095836180,
+      "tag": "0008_secure_selected_storage_and_space_codes",
+      "breakpoints": true
     }
   ]
 }

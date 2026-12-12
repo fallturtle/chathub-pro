@@ -11,3 +11,6 @@
 - Permission helpers bind user arguments to the authenticated caller, except trusted service and database-job calls; this prevents membership probing without breaking delivery.
 - Invite membership insertion and use counting share a locked transaction; rejected or duplicate joins must not consume an invite.
 - Signed-in administrators cannot change the protected site-owner identity; changing settings must not enable owner removal.
+- Uploaded attachments use private storage paths and authenticated fetches checked against current message visibility; legacy public upload links must never be rendered directly.
+- Space join codes use cryptographically random bytes; existing weak codes are replaced without changing memberships.
+- Public avatar and space images may display publicly, but storage listing is scoped to the uploader or visible space to avoid bulk enumeration.

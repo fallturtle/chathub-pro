@@ -268,14 +268,13 @@ export function MessageComposer({
       const path = `${user.id}/${Date.now()}-${file.name.replace(/[^\w.\-]+/g, "_")}`;
       const { error: upErr } = await supabase.storage.from("attachments").upload(path, file, { upsert: false });
       if (upErr) throw upErr;
-      const { data: pub } = supabase.storage.from("attachments").getPublicUrl(path);
-      const url = pub.publicUrl;
       const id = await insertMessage({ body: body.trim() || file.name });
       if (!id) return;
       const isImage = file.type.startsWith("image/");
-      await supabase.from("attachments").insert({
-        message_id: id, url, mime: file.type, name: file.name, size: file.size, kind: isImage ? "image" : "file",
+      const { error: attachmentError } = await supabase.from("attachments").insert({
+        message_id: id, url: "", storage_path: path, mime: file.type, name: file.name, size: file.size, kind: isImage ? "image" : "file",
       });
+      if (attachmentError) throw attachmentError;
       setBody(""); onClearReply?.();
     } catch (err: any) {
       toast.error(err?.message ?? "Upload failed");

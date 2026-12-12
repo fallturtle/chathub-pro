@@ -23,6 +23,7 @@ export type Database = {
           mime: string | null
           name: string | null
           size: number | null
+          storage_path: string | null
           url: string
           width: number | null
         }
@@ -35,6 +36,7 @@ export type Database = {
           mime?: string | null
           name?: string | null
           size?: number | null
+          storage_path?: string | null
           url: string
           width?: number | null
         }
@@ -46,6 +48,7 @@ export type Database = {
           mime?: string | null
           name?: string | null
           size?: number | null
+          storage_path?: string | null
           url?: string
           width?: number | null
         }

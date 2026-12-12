@@ -9,13 +9,14 @@ import type { ReplyTarget } from "./message-composer";
 import { linkify } from "@/lib/linkify";
 import { ConfirmAction } from "@/components/confirm-action";
 import { ReportDialog } from "@/components/report-dialog";
+import { PrivateAttachment } from "@/components/private-attachment";
 
 type Msg = {
   id: string; body: string; author_id: string; created_at: string | null; bot_name?: string | null;
   edited_at: string | null; deleted_at: string | null; pinned: boolean | null;
   channel_id: string | null; dm_thread_id: string | null; parent_id: string | null;
 };
-type Att = { id: string; message_id: string; url: string; mime: string | null; name: string | null; kind: string | null };
+type Att = { id: string; message_id: string; url: string; storage_path?: string | null; mime: string | null; name: string | null; kind: string | null };
 type Poll = { id: string; message_id: string; question: string; kind: string };
 type PollOpt = { id: string; poll_id: string; label: string; position: number | null };
 type PollVote = { poll_id: string; option_id: string; user_id: string };
@@ -323,15 +324,7 @@ export function MessageList({
                       )}
                       {atts.length > 0 && (
                         <div className="mt-1 flex flex-wrap gap-2">
-                          {atts.map((a) => a.kind === "image" ? (
-                            <a key={a.id} href={a.url} target="_blank" rel="noopener noreferrer">
-                              <img src={a.url} alt={a.name ?? ""} className="max-h-64 max-w-xs rounded border" />
-                            </a>
-                          ) : (
-                            <a key={a.id} href={a.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs px-2 py-1 rounded border bg-muted hover:bg-accent">
-                              <Download className="h-3 w-3" /> {a.name ?? "file"}
-                            </a>
-                          ))}
+                          {atts.map((a) => <PrivateAttachment key={a.id} attachment={a} />)}
                         </div>
                       )}
                       {poll && (
