@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useId } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ type Space = {
 };
 
 export function AppSidebar({ mobile = false }: { mobile?: boolean }) {
+  const instanceId = useId();
   const { user, profile, signOut } = useAuth();
   const nav = useNavigate();
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -51,7 +52,7 @@ export function AppSidebar({ mobile = false }: { mobile?: boolean }) {
     };
     load();
     const ch = supabase
-      .channel("sm-" + user.id)
+      .channel(`sm-${user.id}-${instanceId}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "space_members", filter: `user_id=eq.${user.id}` },
@@ -61,7 +62,7 @@ export function AppSidebar({ mobile = false }: { mobile?: boolean }) {
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [user]);
+  }, [user, instanceId]);
 
   const isActive = (id: string) => path.includes(`/app/s/${id}`);
 
