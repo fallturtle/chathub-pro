@@ -1,5 +1,8 @@
 # Project architecture
 
+- Scope homepage typography to semantic home font tokens; other screens retain their fonts to keep presentation changes isolated.
+- Homepage feature rotation uses a horizontal CSS track with explicit playback controls and reduced-motion support to avoid abrupt replacement.
+
 - Keep moderation hierarchy in `chat-rules` for UI decisions and enforce the same rules in database triggers; browser controls are not an authorization boundary.
 - Outside add-ons are validated declarative JSON command templates, never evaluated JavaScript; this prevents installed packs from accessing sessions or conversations.
 - Scheduled delivery runs as a database job and rechecks posting permissions at delivery; closing the app must not cancel delivery or bypass moderation.
