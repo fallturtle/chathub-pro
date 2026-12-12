@@ -69,39 +69,13 @@ export const joinSpaceByCode = createServerFn({ method: "POST" })
   .inputValidator((i) => z.object({ code: z.string().min(1).max(64) }).parse(i))
   .handler(async ({ data, context }) => {
     const { userId } = context;
-    const code = data.code.trim();
-    let spaceId: string | null = null;
-    const { data: byJoin } = await supabaseAdmin
-      .from("space_join_codes")
-      .select("space_id")
-      .eq("join_code", code)
-      .maybeSingle();
-    if (byJoin) spaceId = byJoin.space_id;
-    if (!spaceId) {
-      const { data: inv } = await supabaseAdmin
-        .from("invites")
-        .select("space_id, max_uses, uses, expires_at")
-        .eq("code", code)
-        .maybeSingle();
-      if (inv) {
-        if (inv.expires_at && new Date(inv.expires_at) < new Date())
-          throw new Error("Invite expired");
-        if (inv.max_uses && (inv.uses ?? 0) >= inv.max_uses) throw new Error("Invite exhausted");
-        spaceId = inv.space_id;
-        await supabaseAdmin
-          .from("invites")
-          .update({ uses: (inv.uses ?? 0) + 1 })
-          .eq("code", code);
-      }
+    const { data: spaceId, error } = await supabaseAdmin.rpc("join_space_code_checked", {
+      _code: data.code.trim(), _user: userId,
+    });
+    if (error || !spaceId) {
+      const safeErrors = ["Invalid code", "Invite expired", "Invite exhausted", "You are banned from this space", "Joining is unavailable"];
+      throw new Error(safeErrors.includes(error?.message ?? "") ? error?.message : "Could not join this space");
     }
-    if (!spaceId) throw new Error("Invalid code");
-    const { data: membership } = await supabaseAdmin.from("space_members").select("banned").match({ space_id: spaceId, user_id: userId }).maybeSingle();
-    if (membership?.banned) throw new Error("You are banned from this space");
-    const { error } = await supabaseAdmin.from("space_members").upsert(
-      { space_id: spaceId, user_id: userId, role: "member" },
-      { onConflict: "space_id,user_id", ignoreDuplicates: true },
-    );
-    if (error) throw new Error("Could not join this space");
     return { spaceId };
   });
 

@@ -8,3 +8,6 @@
 - Full profile reads require ownership, administration, a shared conversation/space, or visible site-forum authorship; unrelated username discovery uses the bounded directory function exposing only names and avatars to prevent full-profile enumeration.
 - Banned space membership records cannot be deleted before unbanning; join paths preserve existing membership to prevent ban evasion and role resets.
 - Mobile spaces and channels use drawers while conversations occupy the full available width; desktop keeps persistent sidebars.
+- Permission helpers bind user arguments to the authenticated caller, except trusted service and database-job calls; this prevents membership probing without breaking delivery.
+- Invite membership insertion and use counting share a locked transaction; rejected or duplicate joins must not consume an invite.
+- Signed-in administrators cannot change the protected site-owner identity; changing settings must not enable owner removal.

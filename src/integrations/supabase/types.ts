@@ -1809,6 +1809,10 @@ export type Database = {
         Args: { _space: string; _user: string }
         Returns: boolean
       }
+      join_space_code_checked: {
+        Args: { _code: string; _user: string }
+        Returns: string
+      }
       message_visible: {
         Args: {
           _msg: Omit<
