@@ -16,7 +16,7 @@ export function PrivateAttachment({ attachment }: { attachment: {
     let disposed = false;
     let objectUrl: string | undefined;
     setImageUrl(null); setFailed(false);
-    supabase.storage.from("attachments").download(path).then(({ data, error }) => {
+    supabase.storage.from("attachments").download(path, { cacheNonce: crypto.randomUUID() }, { cache: "no-store" }).then(({ data, error }) => {
       if (disposed) return;
       if (error || !data) { setFailed(true); return; }
       objectUrl = URL.createObjectURL(data);
@@ -28,7 +28,7 @@ export function PrivateAttachment({ attachment }: { attachment: {
   const download = async () => {
     if (!path || busy) return;
     setBusy(true);
-    const { data, error } = await supabase.storage.from("attachments").download(path);
+    const { data, error } = await supabase.storage.from("attachments").download(path, { cacheNonce: crypto.randomUUID() }, { cache: "no-store" });
     setBusy(false);
     if (error || !data) { toast.error("This file is unavailable or you no longer have access."); return; }
     const url = URL.createObjectURL(data);

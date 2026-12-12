@@ -1,0 +1,1 @@
+ALTER POLICY att_write ON public.attachments WITH CHECK (EXISTS(SELECT 1 FROM public.messages m WHERE m.id=message_id AND m.author_id=auth.uid() AND public.message_visible(m,auth.uid())) AND (storage_path IS NULL OR split_part(storage_path,'/',1)=auth.uid()::text));

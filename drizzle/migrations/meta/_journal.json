@@ -64,6 +64,13 @@
       "when": 1797095836180,
       "tag": "0008_secure_selected_storage_and_space_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797095919939,
+      "tag": "0009_bind_private_attachment_paths_to_uploaders",
+      "breakpoints": true
     }
   ]
 }

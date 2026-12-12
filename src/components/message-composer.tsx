@@ -266,7 +266,7 @@ export function MessageComposer({
     setSending(true);
     try {
       const path = `${user.id}/${Date.now()}-${file.name.replace(/[^\w.\-]+/g, "_")}`;
-      const { error: upErr } = await supabase.storage.from("attachments").upload(path, file, { upsert: false });
+      const { error: upErr } = await supabase.storage.from("attachments").upload(path, file, { upsert: false, cacheControl: "0" });
       if (upErr) throw upErr;
       const id = await insertMessage({ body: body.trim() || file.name });
       if (!id) return;
